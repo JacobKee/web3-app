@@ -1,3 +1,4 @@
+import Link from "next/link";
 import WalletConnect from "./components/WalletConnect";
 import TokenDisplay from "./components/TokenDisplay";
 import SendTransaction from "./components/SendTransaction";
@@ -15,6 +16,12 @@ export default function Home() {
               MetaMask · Tokens · Transactions · Smart Contracts
             </p>
           </div>
+          <Link
+            href="/loyalty"
+            className="text-sm text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
+          >
+            Loyalty Rewards →
+          </Link>
         </div>
       </header>
 

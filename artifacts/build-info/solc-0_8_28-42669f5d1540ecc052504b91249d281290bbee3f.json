@@ -1,0 +1,46 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-42669f5d1540ecc052504b91249d281290bbee3f",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "compilerType": "solc",
+  "userSourceNameMap": {
+    "contracts/LoyaltyRewards.sol": "project/contracts/LoyaltyRewards.sol",
+    "contracts/SimpleStorage.sol": "project/contracts/SimpleStorage.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/LoyaltyRewards.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.28;\n\ncontract LoyaltyRewards {\n    address public owner;\n\n    struct Member {\n        uint256 points;\n        uint256 totalEarned;\n        uint256 totalRedeemed;\n    }\n\n    mapping(address => Member) private _members;\n\n    event PointsAwarded(address indexed member, uint256 points, string reason);\n    event PointsRedeemed(address indexed member, uint256 points);\n\n    modifier onlyOwner() {\n        require(msg.sender == owner, \"Not owner\");\n        _;\n    }\n\n    constructor() {\n        owner = msg.sender;\n    }\n\n    function awardPoints(address member, uint256 points, string calldata reason) external onlyOwner {\n        require(member != address(0), \"Invalid address\");\n        require(points > 0, \"Points must be > 0\");\n        _members[member].points += points;\n        _members[member].totalEarned += points;\n        emit PointsAwarded(member, points, reason);\n    }\n\n    function redeemPoints(uint256 points) external {\n        require(points > 0, \"Points must be > 0\");\n        require(_members[msg.sender].points >= points, \"Insufficient points\");\n        _members[msg.sender].points -= points;\n        _members[msg.sender].totalRedeemed += points;\n        emit PointsRedeemed(msg.sender, points);\n    }\n\n    function getMember(address member) external view returns (uint256 points, uint256 totalEarned, uint256 totalRedeemed) {\n        Member storage m = _members[member];\n        return (m.points, m.totalEarned, m.totalRedeemed);\n    }\n\n    function getTier(address member) external view returns (string memory) {\n        uint256 total = _members[member].totalEarned;\n        if (total >= 10000) return \"Platinum\";\n        if (total >= 5000) return \"Gold\";\n        if (total >= 1000) return \"Silver\";\n        if (total >= 100) return \"Bronze\";\n        return \"None\";\n    }\n\n    function transferOwnership(address newOwner) external onlyOwner {\n        require(newOwner != address(0), \"Invalid address\");\n        owner = newOwner;\n    }\n}\n"
+      },
+      "project/contracts/SimpleStorage.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.28;\n\ncontract SimpleStorage {\n    string private _message;\n    uint256 private _number;\n    address public owner;\n\n    event MessageSet(address indexed sender, string message);\n    event NumberSet(address indexed sender, uint256 number);\n\n    constructor(string memory initialMessage) {\n        _message = initialMessage;\n        _number = 0;\n        owner = msg.sender;\n    }\n\n    function setMessage(string calldata message) external {\n        _message = message;\n        emit MessageSet(msg.sender, message);\n    }\n\n    function getMessage() external view returns (string memory) {\n        return _message;\n    }\n\n    function setNumber(uint256 number) external {\n        _number = number;\n        emit NumberSet(msg.sender, number);\n    }\n\n    function getNumber() external view returns (uint256) {\n        return _number;\n    }\n}\n"
+      }
+    }
+  }
+}

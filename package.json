@@ -10,7 +10,8 @@
     "lint": "eslint",
     "chain": "hardhat node",
     "compile": "hardhat compile",
-    "deploy:local": "tsx scripts/deploy.ts"
+    "deploy:local": "tsx scripts/deploy.ts",
+    "deploy:loyalty": "tsx scripts/deploy-loyalty.ts"
   },
   "dependencies": {
     "@emotion/css": "^11.13.5",

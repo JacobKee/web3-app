@@ -15,7 +15,7 @@ export interface SimpleStorage$Type {
   readonly deployedLinkReferences: {};
   readonly immutableReferences: {};
   readonly inputSourceName: "project/contracts/SimpleStorage.sol";
-  readonly buildInfoId: "solc-0_8_28-b21cb16e31da9aacb5e866af8e30fc41aba436a5";
+  readonly buildInfoId: "solc-0_8_28-42669f5d1540ecc052504b91249d281290bbee3f";
 };
 
 import "hardhat/types/artifacts";
