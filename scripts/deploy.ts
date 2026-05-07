@@ -1,12 +1,14 @@
 import { ethers } from "ethers";
 import { readFileSync } from "fs";
-import { join } from "path";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 async function main() {
   const provider = new ethers.providers.JsonRpcProvider("http://127.0.0.1:8545");
   const signer = provider.getSigner();
 
-  // Hardhat compiles to artifacts/contracts/SimpleStorage.sol/SimpleStorage.json
   const artifactPath = join(
     __dirname,
     "../artifacts/contracts/SimpleStorage.sol/SimpleStorage.json"

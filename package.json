@@ -10,7 +10,7 @@
     "lint": "eslint",
     "chain": "hardhat node",
     "compile": "hardhat compile",
-    "deploy:local": "ts-node scripts/deploy.ts"
+    "deploy:local": "tsx scripts/deploy.ts"
   },
   "dependencies": {
     "@emotion/css": "^11.13.5",
@@ -39,6 +39,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.5",
     "tailwindcss": "^4",
+    "tsx": "^4.21.0",
     "typescript": "^5"
   }
 }

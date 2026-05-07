@@ -1,6 +1,7 @@
 import WalletConnect from "./components/WalletConnect";
 import TokenDisplay from "./components/TokenDisplay";
 import SendTransaction from "./components/SendTransaction";
+import DeployContract from "./components/DeployContract";
 import ContractInteraction from "./components/ContractInteraction";
 
 export default function Home() {
@@ -24,7 +25,10 @@ export default function Home() {
         </div>
 
         <TokenDisplay />
-        <ContractInteraction />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <DeployContract />
+          <ContractInteraction />
+        </div>
       </main>
     </div>
   );
