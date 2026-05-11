@@ -10,13 +10,13 @@
     "lint": "eslint",
     "chain": "hardhat node",
     "compile": "hardhat compile",
-    "deploy:local": "tsx scripts/deploy.ts",
-    "deploy:loyalty": "tsx scripts/deploy-loyalty.ts",
-    "deploy:loyalty:sepolia": "DEPLOY_NETWORK=sepolia tsx scripts/deploy-loyalty.ts",
-    "deploy:loyalty:mainnet": "DEPLOY_NETWORK=mainnet tsx scripts/deploy-loyalty.ts",
-    "deploy:rps": "tsx scripts/deploy-rps.ts",
-    "deploy:rps:sepolia": "DEPLOY_NETWORK=sepolia tsx scripts/deploy-rps.ts",
-    "deploy:rps:mainnet": "DEPLOY_NETWORK=mainnet tsx scripts/deploy-rps.ts"
+    "deploy:local": "tsx --env-file=.env.local scripts/deploy.ts",
+    "deploy:loyalty": "tsx --env-file=.env.local scripts/deploy-loyalty.ts",
+    "deploy:loyalty:sepolia": "cross-env DEPLOY_NETWORK=sepolia tsx --env-file=.env.local scripts/deploy-loyalty.ts",
+    "deploy:loyalty:mainnet": "cross-env DEPLOY_NETWORK=mainnet tsx --env-file=.env.local scripts/deploy-loyalty.ts",
+    "deploy:rps": "tsx --env-file=.env.local scripts/deploy-rps.ts",
+    "deploy:rps:sepolia": "cross-env DEPLOY_NETWORK=sepolia tsx --env-file=.env.local scripts/deploy-rps.ts",
+    "deploy:rps:mainnet": "cross-env DEPLOY_NETWORK=mainnet tsx --env-file=.env.local scripts/deploy-rps.ts"
   },
   "dependencies": {
     "@emotion/css": "^11.13.5",
@@ -42,6 +42,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "cross-env": "^10.1.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.5",
     "tailwindcss": "^4",

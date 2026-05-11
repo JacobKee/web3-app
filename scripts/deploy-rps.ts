@@ -1,5 +1,5 @@
 import { ethers } from "ethers";
-import { readFileSync } from "fs";
+import { readFileSync, existsSync, writeFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 
@@ -39,9 +39,15 @@ async function main() {
   await contract.deployed();
 
   console.log("RockPaperScissors deployed to:", contract.address);
-  console.log(
-    "\nAdd this to your .env.local:\nNEXT_PUBLIC_RPS_ADDRESS=" + contract.address
-  );
+
+  const envPath = join(__dirname, "../.env.local");
+  if (existsSync(envPath)) {
+    const env = readFileSync(envPath, "utf8");
+    writeFileSync(envPath, env.replace(/NEXT_PUBLIC_RPS_ADDRESS=.*/, `NEXT_PUBLIC_RPS_ADDRESS=${contract.address}`));
+    console.log(".env.local updated with NEXT_PUBLIC_RPS_ADDRESS");
+  } else {
+    console.log("\nAdd this to your .env.local:\nNEXT_PUBLIC_RPS_ADDRESS=" + contract.address);
+  }
 }
 
 main().catch((err) => {
