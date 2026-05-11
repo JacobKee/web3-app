@@ -1,0 +1,42 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-3601fc70723a9a161b7aa615d952ad163107045c",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "compilerType": "solc",
+  "userSourceNameMap": {
+    "contracts/RockPaperScissors.sol": "project/contracts/RockPaperScissors.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/RockPaperScissors.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.28;\n\ncontract RockPaperScissors {\n    enum Move  { None, Rock, Paper, Scissors }\n    enum Phase { WaitingForPlayer, WaitingForReveals, Finished }\n\n    struct Game {\n        address player1;\n        address player2;\n        uint256 stake;\n        bytes32 commit1;\n        bytes32 commit2;\n        Move    move1;\n        Move    move2;\n        Phase   phase;\n        uint256 revealDeadline;\n    }\n\n    uint256 public constant REVEAL_TIMEOUT = 5 minutes;\n    uint256 public gameCount;\n    mapping(uint256 => Game) private _games;\n\n    event GameCreated(uint256 indexed gameId, address indexed player1, uint256 stake);\n    event GameJoined(uint256 indexed gameId, address indexed player2);\n    event MoveRevealed(uint256 indexed gameId, address indexed player);\n    event GameFinished(uint256 indexed gameId, address indexed winner, uint256 prize);\n\n    function createGame(bytes32 commit) external payable returns (uint256 gameId) {\n        require(msg.value > 0, \"Stake required\");\n        gameId = gameCount++;\n        _games[gameId] = Game({\n            player1:       msg.sender,\n            player2:       address(0),\n            stake:         msg.value,\n            commit1:       commit,\n            commit2:       bytes32(0),\n            move1:         Move.None,\n            move2:         Move.None,\n            phase:         Phase.WaitingForPlayer,\n            revealDeadline: 0\n        });\n        emit GameCreated(gameId, msg.sender, msg.value);\n    }\n\n    function joinGame(uint256 gameId, bytes32 commit) external payable {\n        Game storage g = _games[gameId];\n        require(g.phase == Phase.WaitingForPlayer, \"Game not open\");\n        require(msg.sender != g.player1, \"Cannot play against yourself\");\n        require(msg.value == g.stake, \"Stake must match\");\n        g.player2 = msg.sender;\n        g.commit2 = commit;\n        g.phase = Phase.WaitingForReveals;\n        g.revealDeadline = block.timestamp + REVEAL_TIMEOUT;\n        emit GameJoined(gameId, msg.sender);\n    }\n\n    function reveal(uint256 gameId, Move move, bytes32 secret) external {\n        Game storage g = _games[gameId];\n        require(g.phase == Phase.WaitingForReveals, \"Not in reveal phase\");\n        require(move != Move.None, \"Invalid move\");\n\n        bytes32 commit = keccak256(abi.encodePacked(move, secret));\n\n        if (msg.sender == g.player1) {\n            require(g.move1 == Move.None, \"Already revealed\");\n            require(commit == g.commit1, \"Commit mismatch\");\n            g.move1 = move;\n        } else if (msg.sender == g.player2) {\n            require(g.move2 == Move.None, \"Already revealed\");\n            require(commit == g.commit2, \"Commit mismatch\");\n            g.move2 = move;\n        } else {\n            revert(\"Not a player\");\n        }\n\n        emit MoveRevealed(gameId, msg.sender);\n\n        if (g.move1 != Move.None && g.move2 != Move.None) {\n            _resolve(gameId);\n        }\n    }\n\n    // If opponent never reveals after the deadline, the revealer can claim the pot\n    function claimTimeout(uint256 gameId) external {\n        Game storage g = _games[gameId];\n        require(g.phase == Phase.WaitingForReveals, \"Not in reveal phase\");\n        require(block.timestamp > g.revealDeadline, \"Timeout not reached\");\n\n        g.phase = Phase.Finished;\n\n        if (g.move1 != Move.None && g.move2 == Move.None) {\n            uint256 prize = g.stake * 2;\n            emit GameFinished(gameId, g.player1, prize);\n            payable(g.player1).transfer(prize);\n        } else if (g.move2 != Move.None && g.move1 == Move.None) {\n            uint256 prize = g.stake * 2;\n            emit GameFinished(gameId, g.player2, prize);\n            payable(g.player2).transfer(prize);\n        } else {\n            // Neither revealed — refund both\n            emit GameFinished(gameId, address(0), 0);\n            payable(g.player1).transfer(g.stake);\n            payable(g.player2).transfer(g.stake);\n        }\n    }\n\n    function cancelGame(uint256 gameId) external {\n        Game storage g = _games[gameId];\n        require(g.phase == Phase.WaitingForPlayer, \"Game already joined\");\n        require(msg.sender == g.player1, \"Not player 1\");\n        g.phase = Phase.Finished;\n        emit GameFinished(gameId, address(0), 0);\n        payable(g.player1).transfer(g.stake);\n    }\n\n    function _resolve(uint256 gameId) internal {\n        Game storage g = _games[gameId];\n        g.phase = Phase.Finished;\n        address winner = _winner(g.player1, g.player2, g.move1, g.move2);\n        if (winner == address(0)) {\n            emit GameFinished(gameId, address(0), 0);\n            payable(g.player1).transfer(g.stake);\n            payable(g.player2).transfer(g.stake);\n        } else {\n            uint256 prize = g.stake * 2;\n            emit GameFinished(gameId, winner, prize);\n            payable(winner).transfer(prize);\n        }\n    }\n\n    function _winner(address p1, address p2, Move m1, Move m2) internal pure returns (address) {\n        if (m1 == m2) return address(0);\n        bool p1Wins =\n            (m1 == Move.Rock     && m2 == Move.Scissors) ||\n            (m1 == Move.Paper    && m2 == Move.Rock)     ||\n            (m1 == Move.Scissors && m2 == Move.Paper);\n        return p1Wins ? p1 : p2;\n    }\n\n    function getGame(uint256 gameId) external view returns (\n        address player1,\n        address player2,\n        uint256 stake,\n        Phase   phase,\n        Move    move1,\n        Move    move2,\n        uint256 revealDeadline\n    ) {\n        Game storage g = _games[gameId];\n        return (g.player1, g.player2, g.stake, g.phase, g.move1, g.move2, g.revealDeadline);\n    }\n\n    function getOpenGames() external view returns (uint256[] memory) {\n        uint256 count;\n        for (uint256 i = 0; i < gameCount; i++) {\n            if (_games[i].phase == Phase.WaitingForPlayer) count++;\n        }\n        uint256[] memory ids = new uint256[](count);\n        uint256 idx;\n        for (uint256 i = 0; i < gameCount; i++) {\n            if (_games[i].phase == Phase.WaitingForPlayer) ids[idx++] = i;\n        }\n        return ids;\n    }\n}\n"
+      }
+    }
+  }
+}

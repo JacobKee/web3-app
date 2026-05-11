@@ -16,12 +16,20 @@ export default function Home() {
               MetaMask · Tokens · Transactions · Smart Contracts
             </p>
           </div>
-          <Link
-            href="/loyalty"
-            className="text-sm text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
-          >
-            Loyalty Rewards →
-          </Link>
+          <div className="flex gap-4">
+            <Link
+              href="/game"
+              className="text-sm text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
+            >
+              RPS Game →
+            </Link>
+            <Link
+              href="/loyalty"
+              className="text-sm text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors"
+            >
+              Loyalty →
+            </Link>
+          </div>
         </div>
       </header>
 

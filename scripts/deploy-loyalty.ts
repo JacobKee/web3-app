@@ -5,9 +5,27 @@ import { fileURLToPath } from "url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
+const RPC_URLS: Record<string, string> = {
+  localhost: "http://127.0.0.1:8545",
+  sepolia: process.env.SEPOLIA_RPC_URL ?? "",
+  mainnet: process.env.MAINNET_RPC_URL ?? "",
+};
+
 async function main() {
-  const provider = new ethers.providers.JsonRpcProvider("http://127.0.0.1:8545");
-  const signer = provider.getSigner(7);
+  const network = process.env.DEPLOY_NETWORK ?? "localhost";
+  const rpcUrl = RPC_URLS[network];
+  if (!rpcUrl) throw new Error(`No RPC URL for network: ${network}`);
+
+  const provider = new ethers.providers.JsonRpcProvider(rpcUrl);
+
+  let signer: ethers.Signer;
+  if (network === "localhost") {
+    signer = provider.getSigner(7);
+  } else {
+    const privateKey = process.env.DEPLOYER_PRIVATE_KEY;
+    if (!privateKey) throw new Error("DEPLOYER_PRIVATE_KEY not set in .env.local");
+    signer = new ethers.Wallet(privateKey, provider);
+  }
 
   const artifactPath = join(
     __dirname,
@@ -15,6 +33,7 @@ async function main() {
   );
   const artifact = JSON.parse(readFileSync(artifactPath, "utf8"));
 
+  console.log(`Deploying to ${network}...`);
   const factory = new ethers.ContractFactory(artifact.abi, artifact.bytecode, signer);
   const contract = await factory.deploy();
   await contract.deployed();
